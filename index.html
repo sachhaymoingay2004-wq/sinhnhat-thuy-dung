@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chúc Mừng Sinh Nhật Thùy Dung — 3 Năm Đón Sinh Nhật Cùng Nhau</title>
+  <meta name="description" content="Trang web kỷ niệm sinh nhật lãng mạn với dòng thời gian ảnh thật 2026, album Polaroid, hộp quà bí mật và lời chúc yêu thương." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💗</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Dancing+Script:wght@500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=8" />
+</head>
+<body>
+  <!-- Ambient Background & Floating Petals Canvas -->
+  <canvas id="petalsCanvas" aria-hidden="true"></canvas>
+  <canvas id="confettiCanvas" aria-hidden="true"></canvas>
+  <div class="ambient-glow glow-1" aria-hidden="true"></div>
+  <div class="ambient-glow glow-2" aria-hidden="true"></div>
+  <div class="ambient-glow glow-3" aria-hidden="true"></div>
+  <div class="bokeh-layer" aria-hidden="true">
+    <span></span><span></span><span></span><span></span><span></span><span></span>
+  </div>
+
+  <!-- Surprise Gate Overlay -->
+  <div id="gateOverlay" class="gate-overlay" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
+    <div class="gate-card">
+      <div class="gate-badge">Một món quà nhỏ dành riêng cho em</div>
+      <div class="gift-icon-wrap" id="gateGiftIcon" aria-hidden="true">
+        <div class="gift-box">
+          <div class="gift-lid"></div>
+          <div class="gift-body"></div>
+          <div class="gift-ribbon-v"></div>
+          <div class="gift-ribbon-h"></div>
+          <div class="gift-bow"></div>
+        </div>
+      </div>
+      <h1 id="gateTitle" class="gate-title">Chúc mừng sinh nhật</h1>
+      <p class="gate-sub" id="gateHint">Nhập mật mã kỷ niệm 4 số để mở món quà này nhé</p>
+
+      <form id="passcodeForm" class="passcode-form" autocomplete="off">
+        <div class="pin-inputs" id="pinInputs">
+          <input type="tel" maxlength="1" inputmode="numeric" aria-label="Số thứ 1" />
+          <input type="tel" maxlength="1" inputmode="numeric" aria-label="Số thứ 2" />
+          <input type="tel" maxlength="1" inputmode="numeric" aria-label="Số thứ 3" />
+          <input type="tel" maxlength="1" inputmode="numeric" aria-label="Số thứ 4" />
+        </div>
+        <p class="gate-error" id="gateError" aria-live="polite"></p>
+        <div class="gate-actions">
+          <button type="submit" class="btn btn-primary">Mở khóa kỷ niệm</button>
+          <button type="button" class="btn btn-soft" id="skipGateBtn">Mở quà ngay ✨</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Fullscreen 2026 Year-in-Review Intro Video -->
+  <div id="introVideo" class="intro-video" hidden role="dialog" aria-modal="true" aria-label="Video hành trình 2026">
+    <div class="iv-backdrop" id="ivBackdrop"></div>
+    <div class="iv-stage">
+      <div class="iv-slide active" id="ivLayerA"><img alt="" /></div>
+      <div class="iv-slide" id="ivLayerB"><img alt="" /></div>
+    </div>
+    <canvas id="ivHeartsCanvas" class="iv-hearts-canvas" aria-hidden="true"></canvas>
+    <div class="iv-vignette" aria-hidden="true"></div>
+    <div class="iv-letterbox top" aria-hidden="true"></div>
+    <div class="iv-letterbox bottom" aria-hidden="true"></div>
+
+    <!-- Top HUD -->
+    <div class="iv-top">
+      <div class="iv-brand">
+        <span class="iv-rec-dot"></span>
+        <span>HÀNH TRÌNH 2026 · THÙY DUNG</span>
+      </div>
+      <div class="iv-top-actions">
+        <button type="button" class="iv-music-btn" id="ivMusicBtn" aria-label="Bật hoặc tắt nhạc tình yêu">🎵 Nhạc: Bật</button>
+        <button type="button" class="iv-skip" id="ivSkipBtn">Bỏ qua &amp; vào web →</button>
+      </div>
+    </div>
+
+    <!-- Opening Title Card -->
+    <div class="iv-title-card" id="ivIntroCard">
+      <span class="iv-eyebrow">♥ A Pink Love Film For Thùy Dung ♥</span>
+      <h2>365 ngày bên nhau</h2>
+      <p>01/01/2026 — 17/12/2026</p>
+    </div>
+
+    <!-- Closing Title Card -->
+    <div class="iv-outro-card" id="ivOutroCard" hidden>
+      <span class="iv-eyebrow">3 năm đón sinh nhật cùng nhau ♥</span>
+      <h2>Chúc mừng sinh nhật<br /><em>Thùy Dung</em></h2>
+      <p>Dành tặng em bé heo con, tiểu công chúa, em bé nhiều tiền của anh</p>
+      <div class="iv-outro-actions">
+        <button type="button" class="btn btn-primary" id="ivEnterBtn">Bắt đầu khám phá ✨</button>
+        <button type="button" class="btn iv-ghost-btn" id="ivReplayBtn">Xem lại từ đầu ↺</button>
+      </div>
+    </div>
+
+    <!-- Bottom Caption & Controls -->
+    <div class="iv-bottom" id="ivBottom">
+      <div class="iv-caption">
+        <div class="iv-date" id="ivDate">01/01/2026</div>
+        <div class="iv-title" id="ivTitle">Ngày đầu tiên của năm mới</div>
+        <div class="iv-loc" id="ivLoc">📍 Hà Nội</div>
+      </div>
+      <div class="iv-controls">
+        <button type="button" class="iv-ctrl-btn" id="ivPrevBtn" aria-label="Cảnh trước">‹</button>
+        <button type="button" class="iv-ctrl-btn iv-play-btn" id="ivPlayBtn" aria-label="Tạm dừng / Tiếp tục">❚❚</button>
+        <button type="button" class="iv-ctrl-btn" id="ivNextBtn" aria-label="Cảnh sau">›</button>
+      </div>
+      <div class="iv-progress-wrap">
+        <div class="iv-progress-bar" id="ivProgressBar"></div>
+      </div>
+      <div class="iv-step-info">
+        <span id="ivStepText">1 / 20</span>
+        <span>01/2026 → 12/2026</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Minimal Romantic Story Header -->
+  <header class="top-nav" id="topNav">
+    <a href="#hero" class="nav-brand">
+      <span class="brand-heart">♥</span>
+      <span id="navBrandText">Thùy Dung</span>
+    </a>
+
+    <div class="story-indicator" id="storyIndicator" aria-live="polite">
+      <span class="story-chapter" id="storyChapterLabel">Chương 1 · Điều ước tuổi mới</span>
+    </div>
+
+    <div class="nav-actions">
+      <button type="button" class="nav-video-btn" id="replayVideoNavBtn" title="Xem lại video hành trình 2026">🎬 Video</button>
+      <button type="button" class="nav-music-btn" id="musicNavBtn" title="Bật / tắt nhạc tình yêu">🎵 Nhạc</button>
+    </div>
+
+    <div class="story-progress" aria-hidden="true">
+      <div class="story-progress-fill" id="storyProgressFill"></div>
+    </div>
+  </header>
+
+  <main id="mainContent">
+    <!-- Hero Section -->
+    <section id="hero" class="hero">
+      <div class="container hero-grid">
+        <div class="hero-text reveal">
+          <span class="eyebrow" id="heroEyebrow">2026 · 3 năm đón sinh nhật cùng em</span>
+          <h1 class="hero-title">
+            <span id="heroTitleMain">Chúc mừng sinh nhật</span>
+            <em id="heroRecipient">Em yêu</em>
+          </h1>
+          <p class="hero-subtitle" id="heroSubtitle">
+            Hành trình 2026 của chúng mình — gói trọn trong từng tấm ảnh, từng ngày chụp thật và thật nhiều yêu thương.
+          </p>
+
+          <div class="hero-stats">
+            <div class="stat-pill">
+              <strong id="statPhotos">54</strong>
+              <span>tấm ảnh thật</span>
+            </div>
+            <div class="stat-pill">
+              <strong id="statEvents">20</strong>
+              <span>cột mốc 2026</span>
+            </div>
+            <div class="stat-pill">
+              <strong>∞</strong>
+              <span>điều thương em</span>
+            </div>
+          </div>
+
+          <div class="hero-cta">
+            <a href="#cake-section" class="btn btn-primary">Thổi nến ước nguyện 🎂</a>
+            <a href="#timeline" class="btn btn-outline">Xem dòng thời gian ↓</a>
+          </div>
+        </div>
+
+        <div class="hero-visual reveal">
+          <div class="hero-polaroid-stack" id="heroStack">
+            <!-- Populated dynamically with 3 featured photos -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Birthday Cake Section -->
+    <section id="cake-section" class="section cake-section">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow">Điều ước tuổi mới</span>
+          <h2 class="section-title">Thổi nến sinh nhật nhé</h2>
+          <p class="section-desc">
+            Nhắm mắt lại, nghĩ về một điều em mong nhất trong tuổi mới rồi bấm thổi nến để bắt đầu hành trình kỷ niệm.
+          </p>
+        </div>
+
+        <div class="cake-stage reveal">
+          <div class="cake-wrapper" id="cakeWrapper" role="button" tabindex="0" aria-label="Bấm để thổi nến sinh nhật">
+            <div class="cake">
+              <div class="candles" id="candlesRow">
+                <div class="candle">
+                  <div class="flame"></div>
+                  <div class="smoke"></div>
+                </div>
+                <div class="candle candle-tall">
+                  <div class="flame"></div>
+                  <div class="smoke"></div>
+                </div>
+                <div class="candle">
+                  <div class="flame"></div>
+                  <div class="smoke"></div>
+                </div>
+              </div>
+              <div class="strawberries">
+                <span></span><span></span><span></span><span></span>
+              </div>
+              <div class="cake-top"></div>
+              <div class="cake-icing"></div>
+              <div class="cake-layer layer-1"></div>
+              <div class="cake-layer layer-2"></div>
+              <div class="cake-plate"></div>
+            </div>
+          </div>
+
+          <div class="cake-controls">
+            <button type="button" class="btn btn-primary" id="blowCandleBtn">Thổi nến &amp; Ước nguyện</button>
+            <button type="button" class="btn btn-soft" id="relightCandleBtn" hidden>Thắp lại nến ✨</button>
+            <p class="wish-message" id="wishMessage" aria-live="polite"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Emotional Interlude 1 -->
+    <div class="interlude" aria-hidden="true">
+      <div class="container">
+        <span class="interlude-dot">♥</span>
+        <p class="interlude-quote">“Có những ngày rất bình thường, nhưng chỉ vì có em đi cạnh mà hóa thành kỷ niệm cả năm anh không quên.”</p>
+      </div>
+    </div>
+
+    <!-- Chronological Event Timeline -->
+    <section id="timeline" class="section timeline-section">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow">Từ tháng 1 đến tháng 12 · 2026</span>
+          <h2 class="section-title">Dòng thời gian của chúng mình</h2>
+          <p class="section-desc">
+            Toàn bộ ảnh được tự động sắp xếp theo <strong>ngày giờ chụp thật (EXIF)</strong>. Bấm vào bất kỳ sự kiện nào để mở album ảnh đầy đủ.
+          </p>
+        </div>
+
+        <div class="filter-bar reveal" id="timelineFilters" role="tablist" aria-label="Lọc theo mùa">
+          <button type="button" class="chip active" data-filter="all">Tất cả (2026)</button>
+          <button type="button" class="chip" data-filter="winter">Mùa đông</button>
+          <button type="button" class="chip" data-filter="spring">Mùa xuân</button>
+          <button type="button" class="chip" data-filter="summer">Mùa hạ</button>
+          <button type="button" class="chip" data-filter="autumn">Mùa thu</button>
+          <button type="button" class="chip" data-filter="special">Không ghi ngày</button>
+        </div>
+
+        <div class="timeline-track" id="timelineTrack">
+          <!-- Populated dynamically from data.js -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Polaroid Album & Carousel -->
+    <section id="gallery" class="section gallery-section">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow">54 khoảnh khắc thật</span>
+          <h2 class="section-title">Album Polaroid kỷ niệm</h2>
+          <p class="section-desc">Chuyển đổi giữa góc nhìn trình chiếu lãng mạn và bức tường ảnh Polaroid đầy ắp kỷ niệm.</p>
+        </div>
+
+        <div class="gallery-toolbar reveal">
+          <div class="segmented" role="group" aria-label="Chế độ xem album">
+            <button type="button" class="seg-btn active" id="viewCarouselBtn">Trình chiếu</button>
+            <button type="button" class="seg-btn" id="viewWallBtn">Tường Polaroid</button>
+          </div>
+          <span class="gallery-counter" id="galleryCounter">Hiển thị 54 ảnh</span>
+        </div>
+
+        <!-- Carousel View -->
+        <div class="carousel-view reveal" id="carouselView">
+          <div class="carousel-stage">
+            <button type="button" class="carousel-arrow prev" id="carouselPrev" aria-label="Ảnh trước">‹</button>
+            <div class="carousel-frame" id="carouselFrame">
+              <div class="polaroid-large">
+                <div class="polaroid-img-wrap">
+                  <img id="carouselImg" src="" alt="Ảnh kỷ niệm" />
+                </div>
+                <div class="polaroid-caption">
+                  <span class="polaroid-hand" id="carouselTitle"></span>
+                  <span class="polaroid-meta" id="carouselMeta"></span>
+                </div>
+              </div>
+            </div>
+            <button type="button" class="carousel-arrow next" id="carouselNext" aria-label="Ảnh tiếp">›</button>
+          </div>
+          <div class="carousel-controls">
+            <button type="button" class="btn btn-soft" id="carouselPlayBtn">Tạm dừng trình chiếu</button>
+            <span class="carousel-index" id="carouselIndex">1 / 54</span>
+          </div>
+        </div>
+
+        <!-- Polaroid Wall View -->
+        <div class="polaroid-wall" id="polaroidWall" hidden>
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Secret Gift Boxes & Love Vouchers -->
+    <section id="gifts" class="section gifts-section">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow">Quà nhỏ không hết hạn</span>
+          <h2 class="section-title">Hộp quà &amp; Voucher tình yêu</h2>
+          <p class="section-desc">Bấm vào từng hộp quà để mở khóa món quà bí mật. Những voucher em đã nhận sẽ được lưu lại để xem lại bất cứ lúc nào.</p>
+        </div>
+
+        <div class="voucher-progress reveal">
+          <span id="voucherCountText">Đã mở: 0 / 6 hộp quà</span>
+          <div class="progress-bar"><div class="progress-fill" id="voucherProgressFill"></div></div>
+        </div>
+
+        <div class="vouchers-grid" id="vouchersGrid">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Mini Game: 2026 Memory Quiz -->
+    <section id="quiz" class="section quiz-section">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow">Mini game nhỏ</span>
+          <h2 class="section-title">Đố em nhớ ngày nào?</h2>
+          <p class="section-desc">Thử đoán nhanh ngày chụp của vài khoảnh khắc đáng nhớ trong năm 2026 nhé — vui thôi, không trừ điểm đâu!</p>
+        </div>
+
+        <div class="quiz-card reveal" id="quizCard">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Emotional Interlude 2 -->
+    <div class="interlude" aria-hidden="true">
+      <div class="container">
+        <span class="interlude-dot">♥</span>
+        <p class="interlude-quote">“Phần dưới này… em đừng vội nhé. Đọc chậm thôi, vì từng câu đều là điều anh muốn nói với em.”</p>
+      </div>
+    </div>
+
+    <!-- Sequential Surprise Wishes Section -->
+    <section id="surprises" class="section surprises-section">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow">Mở từng mảnh ghép</span>
+          <h2 class="section-title">Chuỗi bất ngờ dành cho em</h2>
+          <p class="section-desc">Mở lần lượt từng hộp bí mật — hết bất ngờ này sẽ tới bất ngờ tiếp theo, dẫn thẳng đến điều đặc biệt cuối cùng nhé!</p>
+        </div>
+
+        <div class="surprise-stepper" id="surpriseStepper" aria-label="Tiến độ mở bất ngờ"></div>
+        <div class="surprises-list" id="surprisesList"></div>
+
+        <div class="surprise-footer-actions">
+          <button type="button" class="btn btn-soft" id="openAllSurprisesBtn">Mở nhanh tất cả ✨</button>
+          <button type="button" class="btn btn-outline" id="resetSurprisesBtn">Khóa lại xem từ đầu</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Love Letter Section -->
+    <section id="letter" class="section letter-section">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow">Lời nhắn gửi riêng</span>
+          <h2 class="section-title">Phong thư sinh nhật</h2>
+          <p class="section-desc">Chạm vào dấu sáp đỏ để mở lá thư anh viết riêng cho em.</p>
+        </div>
+
+        <div class="envelope-stage reveal">
+          <div class="envelope-wrap" id="envelopeWrap">
+            <div class="envelope" id="envelope">
+              <div class="env-back"></div>
+              <div class="env-letter" id="envLetter">
+                <div class="letter-paper">
+                  <div class="letter-top-row">
+                    <span class="letter-date" id="letterDate">29 tháng 12, 2026</span>
+                    <button type="button" class="skip-type-btn" id="skipTypeBtn" hidden>Hiện hết thư</button>
+                  </div>
+                  <h3 class="letter-title" id="letterTitle"></h3>
+                  <div class="letter-body" id="letterBody"></div>
+                  <div class="letter-sign">
+                    <span id="letterSigLabel"></span>
+                    <strong id="letterSender"></strong>
+                  </div>
+                </div>
+              </div>
+              <div class="env-front"></div>
+              <div class="env-flap"></div>
+              <button type="button" class="wax-seal" id="waxSealBtn" aria-label="Mở bức thư sinh nhật">♥</button>
+            </div>
+          </div>
+          <div class="letter-actions">
+            <button type="button" class="btn btn-soft" id="toggleLetterBtn">Chạm dấu sáp để mở thư</button>
+            <button type="button" class="btn btn-primary hug-btn" id="hugBtn">Gửi anh một cái ôm ♥</button>
+          </div>
+          <p class="hug-reply" id="hugReply" aria-live="polite"></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p class="footer-heart">♥</p>
+      <p class="footer-text">Được làm với thật nhiều yêu thương · Hành trình 2026 của chúng mình</p>
+      <p class="footer-sub">Bấm vào bất kỳ tấm ảnh nào để xem lại khoảnh khắc thật</p>
+    </div>
+  </footer>
+
+  <!-- Lightbox Modal -->
+  <div id="lightbox" class="lightbox" hidden role="dialog" aria-modal="true" aria-label="Xem ảnh phóng to">
+    <button type="button" class="lb-close" id="lbClose" aria-label="Đóng">×</button>
+    <button type="button" class="lb-nav prev" id="lbPrev" aria-label="Ảnh trước">‹</button>
+    <div class="lb-content">
+      <div class="lb-img-box">
+        <img id="lbImg" src="" alt="Ảnh kỷ niệm phóng to" />
+      </div>
+      <div class="lb-meta">
+        <h3 id="lbTitle"></h3>
+        <p id="lbSubtitle"></p>
+        <div class="lb-thumbs" id="lbThumbs"></div>
+      </div>
+    </div>
+    <button type="button" class="lb-nav next" id="lbNext" aria-label="Ảnh sau">›</button>
+  </div>
+
+  <script src="data.js?v=4"></script>
+  <script src="app.js?v=10"></script>
+</body>
+</html>
